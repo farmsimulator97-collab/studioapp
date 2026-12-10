@@ -1,0 +1,13 @@
+#ed{height:100vh;height:100dvh;display:grid;grid-template-columns:76px 1fr 330px;grid-template-rows:auto 1fr;grid-template-areas:"top top top" "tools stage panel"}
+.top{grid-area:top;display:flex;gap:8px;align-items:center;padding:8px 12px;background:#0a1530;border-bottom:1px solid var(--line)}.top #pname{max-width:260px;font-weight:700}.sp{flex:1}
+.tools{grid-area:tools;background:#0a1530;border-inline-end:1px solid var(--line);display:flex;flex-direction:column;gap:6px;padding:8px;overflow:auto}
+.tools button{min-height:58px;border:1px solid var(--line);background:#ffffff0a;border-radius:12px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}.tools button:hover{border-color:var(--gold)}.tools i{font-style:normal;font-size:20px}.tools span{font-size:11px;color:var(--mut)}
+.stagewrap{grid-area:stage;overflow:auto;padding:12px;background:repeating-conic-gradient(#0e1c3c 0 25%,#0c1834 0 50%) 0 0/24px 24px;display:grid}
+#stage{margin:auto;background:#fff;box-shadow:0 20px 60px #000a;touch-action:none;flex:none;display:block}
+.panel{grid-area:panel;background:#0f1d40;border-inline-start:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.tabs{display:flex;border-bottom:1px solid var(--line)}.tabs button{flex:1;min-height:46px;background:none;border:0;border-bottom:3px solid transparent;cursor:pointer;color:var(--mut)}.tabs button.on{color:var(--gold);border-color:var(--gold)}
+.tab{padding:12px 14px;overflow:auto;flex:1}.tab h4{margin:0 0 6px;color:var(--gold)}
+.ly{display:flex;align-items:center;gap:4px;padding:6px;border-radius:10px;border:1px solid transparent;cursor:pointer}.ly.on{background:#19c3a622;border-color:var(--tl)}.ly .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ly button{width:34px;height:34px;border:0;border-radius:8px;background:#ffffff10;cursor:pointer}
+.tools button.on{border-color:var(--gold);background:#d8b34122}.al{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}.al .btn{padding:0;font-size:20px}
+#stage,#stage *{user-select:none;-webkit-user-select:none}
+.ib.on{border-color:var(--gold);background:#d8b34122}
