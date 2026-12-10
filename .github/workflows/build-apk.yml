@@ -1,37 +1,61 @@
-name: build-apk
-# يبني APK يفتح رابط الموقع مباشرة (GitHub Pages). اضبط المتغير APP_URL في Settings > Variables.
-on: workflow_dispatch
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
 jobs:
-  apk:
+  build-apk:
     runs-on: ubuntu-latest
+
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: 20 }
-      - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: 17 }
-      - name: Create Capacitor wrapper
-        env: { APP_URL: "${{ vars.APP_URL }}" }
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Prepare web files
         run: |
-          test -n "$APP_URL" || { echo "APP_URL variable is required (https://USER.github.io/design-studio-pro/)"; exit 1; }
-          mkdir -p wrapper/www && cd wrapper
-          echo '<!doctype html><title>Design Studio Pro</title>' > www/index.html
-          npm init -y >/dev/null
-          npm i @capacitor/core @capacitor/cli @capacitor/android @capacitor/filesystem @capacitor/share
-          node -e "require('fs').writeFileSync('capacitor.config.json',JSON.stringify({appId:'com.designstudio.pro',appName:'Design Studio Pro',webDir:'www',server:{url:process.env.APP_URL,cleartext:false}}))"
+          mkdir -p www
+          rsync -av \
+            --exclude='.git' \
+            --exclude='.github' \
+            --exclude='www' \
+            --exclude='node_modules' \
+            --exclude='android' \
+            --exclude='package.json' \
+            --exclude='package-lock.json' \
+            --exclude='capacitor.config.json' \
+            ./ www/
+
+      - name: Initialize Capacitor and Android
+        run: |
+          npm init -y
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+          node -e 'require("fs").writeFileSync("capacitor.config.json", JSON.stringify({ appId: "com.studioapp.app", appName: "Studio App", webDir: "www", android: { allowMixedContent: true } }, null, 2));'
           npx cap add android
           npx cap sync android
-      - name: Build debug APK
-        run: cd wrapper/android && ./gradlew assembleDebug
-      - name: Build signed release APK (optional)
-        if: ${{ secrets.KEYSTORE_BASE64 != '' }}
-        env:
-          KS: ${{ secrets.KEYSTORE_BASE64 }}
-          KS_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-          KEY_PASS: ${{ secrets.KEY_PASSWORD }}
+
+      - name: Build Debug APK
         run: |
-          echo "$KS" | base64 -d > "$RUNNER_TEMP/release.jks"
-          cd wrapper/android && ./gradlew assembleRelease -Pandroid.injected.signing.store.file="$RUNNER_TEMP/release.jks" -Pandroid.injected.signing.store.password="$KS_PASS" -Pandroid.injected.signing.key.alias="$KEY_ALIAS" -Pandroid.injected.signing.key.password="$KEY_PASS"
-      - uses: actions/upload-artifact@v4
-        with: { name: apk, path: wrapper/android/app/build/outputs/apk/**/*.apk }
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: studioapp-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
